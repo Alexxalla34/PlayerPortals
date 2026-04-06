@@ -1,0 +1,32 @@
+configVersion: '1.0.1'
+Enable: true
+DisplayName: Aether
+Portal: 
+  Frame: 
+    Material: glowstone
+    Face: all
+  InsideMaterial: water
+  LighterMaterial: water_bucket
+  EnableParticles: true
+  ParticlesColor: '72;175;254'
+  MinimumWidth: 2
+  MinimumHeight: 3
+  MaximumWidth: 14
+  MaximumHeight: 15
+  Horizontal: false
+  FloorMaterial:
+Options: 
+  ExitPortal: 
+    Enable: true
+    FixedWidth: -1
+    FixedHeight: -1
+  AllowedWorlds: 
+    []
+  TeleportDelay: 4
+  LinkDistance: 80
+  TeleportMessage: 'Teleported to Aether!'
+  EnableTeleportMessage: true
+  ReturnTeleportMessage: 'Teleported to Overworld!'
+  EnableReturnTeleportMessage: true
+World: 
+  Name: world_test

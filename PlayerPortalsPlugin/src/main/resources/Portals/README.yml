@@ -1,0 +1,44 @@
+configVersion: '1.0.1'
+Enable: false # enable/disable portals
+DisplayName: Nether Portal
+Portal: 
+  Frame: 
+    Material: obsidian # what blocks make up the frame
+    Face: all # all, north, south, east, west, up, down
+  InsideMaterial: nether_portal
+  LighterMaterial: flint_and_steel
+  EnableParticles: true
+  ParticlesColor: '72;175;254' # rgb value
+  MinimumWidth: 2 # portal sizes
+  MinimumHeight: 3
+  MaximumWidth: 14
+  MaximumHeight: 15
+  Horizontal: false # flat on the ground like the end portal
+  FloorMaterial: grass_block # used on the exit of a horizontal portal
+Options: 
+  ExitPortal: 
+    Enable: true # creates a portal after teleporting
+    FixedWidth: -1
+    FixedHeight: -1
+  AllowedWorlds: 
+    [] # leave empty to allow all worlds to create this portal
+  TeleportDelay: 4 # seconds
+  LinkDistance: 80 # portals link between these distances
+  TeleportMessage: 'Teleported to Aether!'
+  EnableTeleportMessage: true
+  ReturnTeleportMessage: 'Teleported to Overworld!'
+  EnableReturnTeleportMessage: true
+World: 
+  Name: world_test # VERY IMPORTANT, set as the world you wish to travel too
+
+  # Hopefully this file helps explain a bit more about how to setup a portal but if you
+  # cannot follow this simple config file then idk. Good luck.
+  # Just look at the name and follow the same format as the other portals.
+  # You need MultiverseCore for this plugin to send you to another world.
+  # You can get it here: https://modrinth.com/plugin/multiverse-core
+  # Make sure you get the right files for your version.
+  # Other then that idk what you are looking for, I'm just a guy who wanted a plugin that
+  # would work for my small survival server and ended up creating a whole ahh plugin.
+  # Thank you for downloading this though, I really wasn't planning on 
+  # releasing it cause I didn't think anyone would use it.
+  # Made it easy to use as well.

@@ -1,0 +1,32 @@
+configVersion: '1.0.1'
+Enable: false
+DisplayName: Nether2
+Portal: 
+  Frame: 
+    Material: crying_obsidian
+    Face: all
+  InsideMaterial: nether_portal
+  LighterMaterial: flint_and_steel
+  EnableParticles: true
+  ParticlesColor: '100;175;254'
+  MinimumWidth: 2
+  MinimumHeight: 3
+  MaximumWidth: 14
+  MaximumHeight: 15
+  Horizontal: false
+  FloorMaterial:
+Options: 
+  ExitPortal: 
+    Enable: true
+    FixedWidth: -1
+    FixedHeight: -1
+  AllowedWorlds: 
+    []
+  TeleportDelay: 4
+  LinkDistance: 80
+  TeleportMessage: 'Teleported to Nether2!'
+  EnableTeleportMessage: true
+  ReturnTeleportMessage: 'Teleported to Overworld!'
+  EnableReturnTeleportMessage: true
+World: 
+  Name: world_test

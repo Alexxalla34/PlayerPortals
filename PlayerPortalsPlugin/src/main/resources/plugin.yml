@@ -1,0 +1,21 @@
+name: PlayerPortals
+version: '${version}'
+main: com.playerportals.PlayerPortalsPlugin
+api-version: '1.13'
+description: A Custom portal plugin meant to allow players to travel to different worlds.
+authors: [Alexxalla, Gemini (mostly)]
+softdepend: [Multiverse-Core]
+commands:
+  portals:
+    description: Main command for PlayerPortals
+    aliases: [playerportals]
+    permission: playerportals.admin
+
+permissions:
+  playerportals.admin:
+    description: Allows administrative access to PlayerPortals commands.
+    default: op
+  playerportals.light.*:
+    description: Allows lighting all portals by default.
+    default: true
+

@@ -1,0 +1,32 @@
+configVersion: '1.0.1'
+Enable: false
+DisplayName: IceWorld
+Portal: 
+  Frame: 
+    Material: packed_ice
+    Face: all
+  InsideMaterial: powder_snow
+  LighterMaterial: powder_snow_bucket
+  EnableParticles: true
+  ParticlesColor: '255;255;255'
+  MinimumWidth: 2
+  MinimumHeight: 3
+  MaximumWidth: 14
+  MaximumHeight: 15
+  Horizontal: false
+  FloorMaterial:
+Options: 
+  ExitPortal: 
+    Enable: true
+    FixedWidth: -1
+    FixedHeight: -1
+  AllowedWorlds: 
+    []
+  TeleportDelay: 4
+  LinkDistance: 80
+  TeleportMessage: 'Teleported to IceWorld!'
+  EnableTeleportMessage: true
+  ReturnTeleportMessage: 'Teleported to Overworld!'
+  EnableReturnTeleportMessage: true
+World: 
+  Name: world_test

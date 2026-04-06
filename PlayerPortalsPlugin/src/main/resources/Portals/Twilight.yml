@@ -1,0 +1,32 @@
+configVersion: '1.0.1'
+Enable: false
+DisplayName: Twilight Forest
+Portal: 
+  Frame: 
+    Material: dandelion
+    Face: all
+  InsideMaterial: water
+  LighterMaterial: water_bucket
+  EnableParticles: true
+  ParticlesColor: '72;175;254'
+  MinimumWidth: 2
+  MinimumHeight: 2
+  MaximumWidth: 14
+  MaximumHeight: 15
+  Horizontal: true
+  FloorMaterial: grass_block
+Options: 
+  ExitPortal: 
+    Enable: true
+    FixedWidth: -1
+    FixedHeight: -1
+  AllowedWorlds: 
+    []
+  TeleportDelay: 4
+  LinkDistance: 80
+  TeleportMessage: 'Teleported to Twilight Forest!'
+  EnableTeleportMessage: true
+  ReturnTeleportMessage: 'Teleported to Overworld!'
+  EnableReturnTeleportMessage: true
+World: 
+  Name: world_test
