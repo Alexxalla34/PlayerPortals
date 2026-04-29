@@ -38,6 +38,8 @@ public class PortalConfig {
     private final boolean enableTeleportMessage;
     private final String returnTeleportMessage;
     private final boolean enableReturnTeleportMessage;
+    
+    private final String permission;
 
     private final boolean exitPortalEnable;
     private final int exitPortalFixedWidth;
@@ -91,6 +93,8 @@ public class PortalConfig {
         this.returnTeleportMessage = config.getString("Options.ReturnTeleportMessage", "Teleported to Overworld!");
         this.enableReturnTeleportMessage = config.getBoolean("Options.EnableReturnTeleportMessage", this.enableTeleportMessage);
         
+        this.permission = config.getString("Options.Permission", "");
+        
         this.exitPortalEnable = config.getBoolean("Options.ExitPortal.Enable", false);
         this.exitPortalFixedWidth = config.getInt("Options.ExitPortal.FixedWidth", 4);
         this.exitPortalFixedHeight = config.getInt("Options.ExitPortal.FixedHeight", 5);
@@ -134,4 +138,5 @@ public class PortalConfig {
     public boolean isExitPortalEnable() { return exitPortalEnable; }
     public int getExitPortalFixedWidth() { return exitPortalFixedWidth; }
     public int getExitPortalFixedHeight() { return exitPortalFixedHeight; }
+    public String getPermission() { return permission; }
 }

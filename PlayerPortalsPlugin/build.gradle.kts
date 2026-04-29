@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.playerportals"
-version = "1.0"
+version = "1.1"
 
 repositories {
     mavenCentral()

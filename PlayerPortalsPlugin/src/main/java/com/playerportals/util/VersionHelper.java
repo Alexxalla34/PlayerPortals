@@ -3,7 +3,6 @@ package com.playerportals.util;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffectType;
 
@@ -41,7 +40,7 @@ public final class VersionHelper {
 
         // --- Paper's Entity#teleportAsync(Location) ---
         try {
-            teleportAsyncMethod = Player.class.getMethod("teleportAsync", Location.class);
+            teleportAsyncMethod = org.bukkit.entity.Entity.class.getMethod("teleportAsync", Location.class);
             plugin.getLogger().info("[VersionHelper] Paper teleportAsync detected.");
         } catch (NoSuchMethodException e) {
             teleportAsyncMethod = null;
@@ -67,20 +66,20 @@ public final class VersionHelper {
     }
 
     /**
-     * Teleports a player asynchronously if Paper's teleportAsync is available,
+     * Teleports an entity asynchronously if Paper's teleportAsync is available,
      * otherwise falls back to synchronous teleport on the main thread.
      *
-     * @param player   the player to teleport
+     * @param entity   the entity to teleport
      * @param location the destination
      * @param plugin   the owning plugin (for scheduling fallback)
      * @param callback called with true on success, false on failure
      */
     @SuppressWarnings("unchecked")
-    public static void teleportPlayer(Player player, Location location, Plugin plugin, Consumer<Boolean> callback) {
+    public static void teleportEntity(org.bukkit.entity.Entity entity, Location location, Plugin plugin, Consumer<Boolean> callback) {
         if (teleportAsyncMethod != null) {
             try {
                 CompletableFuture<Boolean> future =
-                        (CompletableFuture<Boolean>) teleportAsyncMethod.invoke(player, location);
+                        (CompletableFuture<Boolean>) teleportAsyncMethod.invoke(entity, location);
                 future.thenAccept(callback);
                 return;
             } catch (Exception e) {
@@ -89,7 +88,7 @@ public final class VersionHelper {
         }
         // Synchronous fallback — must run on the main thread
         Bukkit.getScheduler().runTask(plugin, () -> {
-            boolean success = player.teleport(location);
+            boolean success = entity.teleport(location);
             callback.accept(success);
         });
     }

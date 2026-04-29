@@ -5,7 +5,7 @@ import com.playerportals.manager.ActivePortal;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -23,35 +23,32 @@ public class PortalPhysicsListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockFromTo(BlockFromToEvent event) {
-        Location loc = event.getBlock().getLocation();
-        Location toLoc = event.getToBlock().getLocation();
-        
         // Prevent fluids inside portal from flowing out
-        if (plugin.getPortalManager().getPortalAtInsideBlock(loc) != null) {
+        if (plugin.getPortalManager().getPortalAtInsideBlock(event.getBlock()) != null) {
             event.setCancelled(true);
             return;
         }
         // Prevent fluids from flowing into the portal
-        if (plugin.getPortalManager().getPortalAtInsideBlock(toLoc) != null) {
+        if (plugin.getPortalManager().getPortalAtInsideBlock(event.getToBlock()) != null) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPhysics(BlockPhysicsEvent event) {
-        Location loc = event.getBlock().getLocation();
-        if (plugin.getPortalManager().getPortalAtInsideBlock(loc) != null || plugin.getPortalManager().getPortalAtFrameBlock(loc) != null) {
+        Block block = event.getBlock();
+        if (plugin.getPortalManager().getPortalAtInsideBlock(block) != null || plugin.getPortalManager().getPortalAtFrameBlock(block) != null) {
             event.setCancelled(true);
         }
     }
     
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        Location loc = event.getBlock().getLocation();
+        Block block = event.getBlock();
         // Simple destruction logic: if a frame or inside is broken, remove the portal
-        ActivePortal portal = plugin.getPortalManager().getPortalAtFrameBlock(loc);
+        ActivePortal portal = plugin.getPortalManager().getPortalAtFrameBlock(block);
         if (portal == null) {
-            portal = plugin.getPortalManager().getPortalAtInsideBlock(loc);
+            portal = plugin.getPortalManager().getPortalAtInsideBlock(block);
         }
         
         if (portal != null) {
@@ -61,8 +58,7 @@ public class PortalPhysicsListener implements Listener {
     
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        Location loc = event.getBlock().getLocation();
-        ActivePortal portal = plugin.getPortalManager().getPortalAtInsideBlock(loc);
+        ActivePortal portal = plugin.getPortalManager().getPortalAtInsideBlock(event.getBlock());
         if (portal != null) {
             // Do not break if the placed block exactly matches the portal's inside material
             if (event.getBlock().getType() == portal.getConfig().getInsideMaterial()) {
@@ -74,7 +70,7 @@ public class PortalPhysicsListener implements Listener {
     
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
-        ActivePortal portal = plugin.getPortalManager().getPortalAtInsideBlock(event.getBlockClicked().getRelative(event.getBlockFace()).getLocation());
+        ActivePortal portal = plugin.getPortalManager().getPortalAtInsideBlock(event.getBlockClicked().getRelative(event.getBlockFace()));
         if (portal != null) {
             // Always cancel emptying a bucket inside a formed portal to prevent replacing its contents
             event.setCancelled(true);
@@ -83,7 +79,7 @@ public class PortalPhysicsListener implements Listener {
     
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBucketFill(PlayerBucketFillEvent event) {
-        ActivePortal portal = plugin.getPortalManager().getPortalAtInsideBlock(event.getBlockClicked().getLocation());
+        ActivePortal portal = plugin.getPortalManager().getPortalAtInsideBlock(event.getBlockClicked());
         if (portal != null) {
             plugin.getPortalManager().removePortal(portal);
         }

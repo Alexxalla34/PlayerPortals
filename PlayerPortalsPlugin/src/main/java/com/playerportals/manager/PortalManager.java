@@ -24,12 +24,15 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static com.playerportals.manager.ActivePortal.chunkKey;
+
 public class PortalManager {
 
     private final PlayerPortalsPlugin plugin;
     private final List<ActivePortal> activePortals = new ArrayList<>();
 
-
+    // Spatial index: chunk key -> portals overlapping that chunk (O(1) lookups)
+    private final Map<Long, List<ActivePortal>> portalsByChunk = new HashMap<>();
 
     // Index: configId -> list of portals (for fast linking lookups instead of scanning all portals)
     private final Map<String, List<ActivePortal>> portalsByConfig = new HashMap<>();
@@ -49,18 +52,36 @@ public class PortalManager {
 
 
     public ActivePortal getPortalAtInsideBlock(Location loc) {
-        for (ActivePortal portal : activePortals) {
-            if (portal.containsInsideBlock(loc)) {
-                return portal;
+        return getPortalAtInsideBlock(loc.getBlock());
+    }
+
+    public ActivePortal getPortalAtInsideBlock(Block block) {
+        long key = chunkKey(block.getX() >> 4, block.getZ() >> 4);
+        List<ActivePortal> candidates = portalsByChunk.get(key);
+        if (candidates != null) {
+            for (int i = 0, size = candidates.size(); i < size; i++) {
+                ActivePortal portal = candidates.get(i);
+                if (portal.containsInsideBlock(block.getWorld(), block.getX(), block.getY(), block.getZ())) {
+                    return portal;
+                }
             }
         }
         return null;
     }
 
     public ActivePortal getPortalAtFrameBlock(Location loc) {
-        for (ActivePortal portal : activePortals) {
-            if (portal.containsFrameBlock(loc)) {
-                return portal;
+        return getPortalAtFrameBlock(loc.getBlock());
+    }
+
+    public ActivePortal getPortalAtFrameBlock(Block block) {
+        long key = chunkKey(block.getX() >> 4, block.getZ() >> 4);
+        List<ActivePortal> candidates = portalsByChunk.get(key);
+        if (candidates != null) {
+            for (int i = 0, size = candidates.size(); i < size; i++) {
+                ActivePortal portal = candidates.get(i);
+                if (portal.containsFrameBlock(block.getWorld(), block.getX(), block.getY(), block.getZ())) {
+                    return portal;
+                }
             }
         }
         return null;
@@ -73,9 +94,9 @@ public class PortalManager {
 
         World world = portal.getWorld();
         if (world != null) {
-            for (int x = portal.getInsideMin().getBlockX(); x <= portal.getInsideMax().getBlockX(); x++) {
-                for (int y = portal.getInsideMin().getBlockY(); y <= portal.getInsideMax().getBlockY(); y++) {
-                    for (int z = portal.getInsideMin().getBlockZ(); z <= portal.getInsideMax().getBlockZ(); z++) {
+            for (int x = portal.getInsideMinX(); x <= portal.getInsideMaxX(); x++) {
+                for (int y = portal.getInsideMinY(); y <= portal.getInsideMaxY(); y++) {
+                    for (int z = portal.getInsideMinZ(); z <= portal.getInsideMaxZ(); z++) {
                         Block b = world.getBlockAt(x, y, z);
                         if (b.getType() == portal.getConfig().getInsideMaterial()) {
                             b.setType(Material.AIR);
@@ -246,6 +267,10 @@ public class PortalManager {
 
     private void addToIndex(ActivePortal portal) {
         portalsByConfig.computeIfAbsent(portal.getConfig().getId(), k -> new ArrayList<>()).add(portal);
+        // Spatial index: add portal to every chunk it overlaps
+        for (long key : portal.getChunkKeys()) {
+            portalsByChunk.computeIfAbsent(key, k -> new ArrayList<>()).add(portal);
+        }
     }
 
     private void removeFromIndex(ActivePortal portal) {
@@ -254,6 +279,16 @@ public class PortalManager {
             list.remove(portal);
             if (list.isEmpty()) {
                 portalsByConfig.remove(portal.getConfig().getId());
+            }
+        }
+        // Remove from spatial index
+        for (long key : portal.getChunkKeys()) {
+            List<ActivePortal> chunkList = portalsByChunk.get(key);
+            if (chunkList != null) {
+                chunkList.remove(portal);
+                if (chunkList.isEmpty()) {
+                    portalsByChunk.remove(key);
+                }
             }
         }
     }
@@ -400,26 +435,31 @@ public class PortalManager {
             @Override
             public void run() {
                 ThreadLocalRandom random = ThreadLocalRandom.current();
-                for (ActivePortal portal : activePortals) {
+                for (int i = 0, size = activePortals.size(); i < size; i++) {
+                    ActivePortal portal = activePortals.get(i);
                     if (portal.isBroken()) continue;
-                    if (portal.getConfig().isEnableParticles()) {
-                        // Use pre-cached DustOptions from PortalConfig (no allocation per tick)
-                        Particle.DustOptions dustOptions = portal.getConfig().getDustOptions();
-                        World world = portal.getWorld();
-                        if (world != null) {
-                            for (int x = portal.getInsideMin().getBlockX(); x <= portal.getInsideMax().getBlockX(); x++) {
-                                for (int y = portal.getInsideMin().getBlockY(); y <= portal.getInsideMax().getBlockY(); y++) {
-                                    for (int z = portal.getInsideMin().getBlockZ(); z <= portal.getInsideMax().getBlockZ(); z++) {
-                                        if (random.nextDouble() < 0.2) {
-                                            double ax = x + random.nextDouble();
-                                            double ay = y + random.nextDouble();
-                                            double az = z + random.nextDouble();
-                                            world.spawnParticle(Particle.REDSTONE, ax, ay, az, 1, 0, 0, 0, 0, dustOptions);
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    if (!portal.getConfig().isEnableParticles()) continue;
+                    World world = portal.getWorld();
+                    if (world == null) continue;
+                    // Skip portals in unloaded chunks — avoids forcing chunk loads for particles
+                    if (!world.isChunkLoaded(portal.getInsideMinX() >> 4, portal.getInsideMinZ() >> 4)) continue;
+                    // Use pre-cached DustOptions from PortalConfig (no allocation per tick)
+                    Particle.DustOptions dustOptions = portal.getConfig().getDustOptions();
+                    
+                    int particleCount = (int) (portal.getVolume() * 0.2);
+                    if (particleCount < 1 && random.nextDouble() < 0.2) {
+                        particleCount = 1;
+                    }
+                    
+                    int width = portal.getInsideMaxX() - portal.getInsideMinX() + 1;
+                    int height = portal.getInsideMaxY() - portal.getInsideMinY() + 1;
+                    int depth = portal.getInsideMaxZ() - portal.getInsideMinZ() + 1;
+                    
+                    for (int j = 0; j < particleCount; j++) {
+                        double ax = portal.getInsideMinX() + random.nextDouble() * width;
+                        double ay = portal.getInsideMinY() + random.nextDouble() * height;
+                        double az = portal.getInsideMinZ() + random.nextDouble() * depth;
+                        world.spawnParticle(Particle.REDSTONE, ax, ay, az, 1, 0, 0, 0, 0, dustOptions);
                     }
                 }
             }
@@ -470,9 +510,9 @@ public class PortalManager {
 
         World world = portal.getWorld();
         if (world != null) {
-            for (int x = portal.getInsideMin().getBlockX(); x <= portal.getInsideMax().getBlockX(); x++) {
-                for (int y = portal.getInsideMin().getBlockY(); y <= portal.getInsideMax().getBlockY(); y++) {
-                    for (int z = portal.getInsideMin().getBlockZ(); z <= portal.getInsideMax().getBlockZ(); z++) {
+            for (int x = portal.getInsideMinX(); x <= portal.getInsideMaxX(); x++) {
+                for (int y = portal.getInsideMinY(); y <= portal.getInsideMaxY(); y++) {
+                    for (int z = portal.getInsideMinZ(); z <= portal.getInsideMaxZ(); z++) {
                         Block block = world.getBlockAt(x, y, z);
                         if (block.getType() != portal.getConfig().getInsideMaterial()) {
                             block.setType(portal.getConfig().getInsideMaterial(), false);
@@ -486,6 +526,7 @@ public class PortalManager {
 
     public void relinkConfigs(Map<String, PortalConfig> newConfigs) {
         portalsByConfig.clear();
+        portalsByChunk.clear();
         List<ActivePortal> toRemove = new ArrayList<>();
         
         for (ActivePortal portal : activePortals) {
